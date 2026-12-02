@@ -1,4 +1,4 @@
-# Unhook *(working name)*
+# Open Air
 
 A free iPhone app for people with **misophonia** and **misokinesia**, built by someone who has both.
 
@@ -7,6 +7,7 @@ A free iPhone app for people with **misophonia** and **misokinesia**, built by s
 ## What it does (v1)
 
 - **Busy sounds**: layered background sound that keeps playing with your screen locked. *Busy beats quiet*: give your brain more to hold onto so it can't lock on to one thing.
+- **8D mode**: sounds slowly circle around your head (headphones). Off, slow, or fast. One big **Stop all** button.
 - **One-tap log**: tap "That happened" or "Stepping out." If you want, add strength (1–5) and the setting (quiet/noisy, stuck/free to move, one person/crowd). No typing, no describing.
 - **Explain it for me**: cards you can show someone full screen instead of finding the words while you're overwhelmed.
 

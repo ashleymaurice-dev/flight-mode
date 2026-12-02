@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Unhook",
-    "slug": "unhook",
+    "name": "Open Air",
+    "slug": "open-air",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "unhook",
+    "scheme": "openair",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "app.unhook.dev"
+      "bundleIdentifier": "app.openair.dev"
     },
     "android": {
       "adaptiveIcon": {
