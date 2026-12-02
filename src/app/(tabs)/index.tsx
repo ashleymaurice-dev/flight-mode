@@ -33,6 +33,13 @@ const SOUNDS: Sound[] = [
 const VOLUMES = [0.25, 0.5, 0.75, 1];
 // Tiny broadcast so the 8D switch can tell every sound to swap files right away.
 const modeListeners = new Set<(m: Mode) => void>();
+const stopListeners = new Set<() => void>();
+function onStopAll(fn: () => void) {
+  stopListeners.add(fn);
+  return () => {
+    stopListeners.delete(fn);
+  };
+}
 function onModeChange(fn: (m: Mode) => void) {
   modeListeners.add(fn);
   return () => {
@@ -58,6 +65,13 @@ export default function SoundsScreen() {
 
   return (
     <Screen title="Busy sounds" subtitle="Busy beats quiet. Layer a few to give your brain more to hold onto.">
+      <Pressable
+        onPress={() => stopListeners.forEach((fn) => fn())}
+        accessibilityRole="button"
+        accessibilityLabel="Stop all sounds"
+        style={({ pressed }) => [styles.stopAll, { backgroundColor: theme.text, opacity: pressed ? 0.8 : 1 }]}>
+        <Text style={[styles.stopAllText, { color: theme.background }]}>■  Stop all</Text>
+      </Pressable>
       <View style={[styles.card, { backgroundColor: mode === 'off' ? theme.backgroundElement : theme.accentSoft }]}>
         <View style={styles.main}>
           <Text style={styles.emoji}>🎧</Text>
@@ -114,6 +128,8 @@ function SoundRow({ sound, mode }: { sound: Sound; mode: Mode }) {
       }),
     [player, sound, volIdx],
   );
+
+  useEffect(() => onStopAll(() => player.pause()), [player]);
 
   const toggle = () => {
     if (playing) return player.pause();
@@ -172,6 +188,8 @@ const styles = StyleSheet.create({
   volRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   volLabel: { fontSize: 13, marginRight: Spacing.two, alignSelf: 'center' },
   volDot: { width: 28, borderRadius: 6 },
+  stopAll: { borderRadius: 16, paddingVertical: 14, alignItems: 'center' },
+  stopAllText: { fontSize: 17, fontWeight: '700' },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4 },
   segBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
 });
