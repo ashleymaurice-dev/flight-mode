@@ -1,4 +1,6 @@
-# Open Air
+# Flight Mode
+
+*For the moment your body hits fight-or-flight.*
 
 A free iPhone app for people with **misophonia** and **misokinesia**, built by someone who has both.
 

@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Open Air",
-    "slug": "open-air",
+    "name": "Flight Mode",
+    "slug": "flight-mode",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "openair",
+    "scheme": "flightmode",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "app.openair.dev"
+      "bundleIdentifier": "app.flightmode.dev"
     },
     "android": {
       "adaptiveIcon": {
