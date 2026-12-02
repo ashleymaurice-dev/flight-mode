@@ -11,21 +11,20 @@ export default function AppTabs() {
     <NativeTabs
       backgroundColor={colors.background}
       indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      labelStyle={{ selected: { color: colors.accent } }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
+        <NativeTabs.Trigger.Label>Sounds</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="waveform" md="graphic_eq" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
+      <NativeTabs.Trigger name="log">
+        <NativeTabs.Trigger.Label>Log</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="hand.tap" md="touch_app" />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="cards">
+        <NativeTabs.Trigger.Label>Explain</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="text.bubble" md="chat" />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
