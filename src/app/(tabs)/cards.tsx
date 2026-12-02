@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
@@ -19,7 +19,6 @@ const BUILT_IN = [
 export default function CardsScreen() {
   const theme = useTheme();
   const [custom, setCustom] = useState<string[]>(() => getCustomCards());
-  const [showing, setShowing] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
 
   const add = () => {
@@ -44,7 +43,7 @@ export default function CardsScreen() {
         return (
           <Pressable
             key={t}
-            onPress={() => setShowing(t)}
+            onPress={() => router.push({ pathname: '/show-card', params: { text: t } })}
             onLongPress={mine ? () => remove(t) : undefined}
             accessibilityRole="button"
             style={[styles.card, { backgroundColor: mine ? theme.accentSoft : theme.backgroundElement }]}>
@@ -69,14 +68,6 @@ export default function CardsScreen() {
         </Pressable>
       </View>
 
-      <Modal visible={showing !== null} animationType="fade" onRequestClose={() => setShowing(null)}>
-        <Pressable style={{ flex: 1 }} onPress={() => setShowing(null)} accessibilityLabel="Close card">
-          <SafeAreaView style={[styles.full, { backgroundColor: theme.accent }]}>
-            <Text style={[styles.fullText, { color: theme.onAccent }]}>{showing}</Text>
-            <Text style={{ color: theme.onAccent, opacity: 0.7 }}>Tap anywhere to close</Text>
-          </SafeAreaView>
-        </Pressable>
-      </Modal>
     </Screen>
   );
 }
@@ -86,6 +77,4 @@ const styles = StyleSheet.create({
   cardText: { fontSize: 17, lineHeight: 24 },
   input: { minHeight: 70, borderRadius: 12, padding: Spacing.three, fontSize: 16 },
   addBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  full: { flex: 1, padding: Spacing.five, justifyContent: 'center', gap: Spacing.five },
-  fullText: { fontSize: 32, lineHeight: 42, fontWeight: '700' },
 });
