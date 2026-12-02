@@ -6,19 +6,50 @@ import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-type Sound = { key: string; name: string; blurb: string; emoji: string; source: AudioSource };
+type Mode = 'off' | 'slow' | 'fast';
+type Sound = { key: string; name: string; blurb: string; emoji: string; sources: Record<Mode, AudioSource> };
 
 // Placeholder sounds generated in code. Swap for real recordings later.
+// The -8d files are pre-made so the movement keeps going with the screen locked.
 const SOUNDS: Sound[] = [
-  { key: 'cabin', name: 'Cabin hum', blurb: 'Low engine drone', emoji: '✈️', source: require('@/assets/sounds/cabin-hum.wav') },
-  { key: 'wind', name: 'Wind', blurb: 'Gusts that rise and fall', emoji: '🌬️', source: require('@/assets/sounds/wind.wav') },
-  { key: 'rain', name: 'Rain', blurb: 'Steady hiss with drops', emoji: '🌧️', source: require('@/assets/sounds/rain.wav') },
-  { key: 'deep', name: 'Deep noise', blurb: 'Soft, smooth rumble', emoji: '🌊', source: require('@/assets/sounds/deep-noise.wav') },
+  {
+    key: 'cabin', name: 'Cabin hum', blurb: 'Low engine drone', emoji: '✈️',
+    sources: { off: require('@/assets/sounds/cabin-hum.wav'), slow: require('@/assets/sounds/cabin-hum-8d-slow.wav'), fast: require('@/assets/sounds/cabin-hum-8d-fast.wav') },
+  },
+  {
+    key: 'wind', name: 'Wind', blurb: 'Gusts that rise and fall', emoji: '🌬️',
+    sources: { off: require('@/assets/sounds/wind.wav'), slow: require('@/assets/sounds/wind-8d-slow.wav'), fast: require('@/assets/sounds/wind-8d-fast.wav') },
+  },
+  {
+    key: 'rain', name: 'Rain', blurb: 'Steady hiss with drops', emoji: '🌧️',
+    sources: { off: require('@/assets/sounds/rain.wav'), slow: require('@/assets/sounds/rain-8d-slow.wav'), fast: require('@/assets/sounds/rain-8d-fast.wav') },
+  },
+  {
+    key: 'deep', name: 'Deep noise', blurb: 'Soft, smooth rumble', emoji: '🌊',
+    sources: { off: require('@/assets/sounds/deep-noise.wav'), slow: require('@/assets/sounds/deep-noise-8d-slow.wav'), fast: require('@/assets/sounds/deep-noise-8d-fast.wav') },
+  },
 ];
 
 const VOLUMES = [0.25, 0.5, 0.75, 1];
+// Tiny broadcast so the 8D switch can tell every sound to swap files right away.
+const modeListeners = new Set<(m: Mode) => void>();
+function onModeChange(fn: (m: Mode) => void) {
+  modeListeners.add(fn);
+  return () => {
+    modeListeners.delete(fn);
+  };
+}
+
+const MODES: { key: Mode; label: string }[] = [
+  { key: 'off', label: 'Off' },
+  { key: 'slow', label: 'Slow' },
+  { key: 'fast', label: 'Fast' },
+];
 
 export default function SoundsScreen() {
+  const theme = useTheme();
+  const [mode, setMode] = useState<Mode>('off');
+
   useEffect(() => {
     // Keep playing with the screen locked or the app in the background,
     // and alongside the user's own music.
@@ -27,20 +58,63 @@ export default function SoundsScreen() {
 
   return (
     <Screen title="Busy sounds" subtitle="Busy beats quiet. Layer a few to give your brain more to hold onto.">
+      <View style={[styles.card, { backgroundColor: mode === 'off' ? theme.backgroundElement : theme.accentSoft }]}>
+        <View style={styles.main}>
+          <Text style={styles.emoji}>🎧</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.name, { color: theme.text }]}>8D mode</Text>
+            <Text style={[styles.blurb, { color: theme.textSecondary }]}>Sounds slowly circle around your head. Headphones only.</Text>
+          </View>
+        </View>
+        <View style={[styles.segment, { backgroundColor: theme.background }]}>
+          {MODES.map((m) => {
+            const on = m.key === mode;
+            return (
+              <Pressable
+                key={m.key}
+                onPress={() => {
+                  if (m.key === mode) return;
+                  setMode(m.key);
+                  modeListeners.forEach((fn) => fn(m.key));
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`8D mode ${m.label}`}
+                style={[styles.segBtn, on && { backgroundColor: theme.accent }]}>
+                <Text style={{ color: on ? theme.onAccent : theme.text, fontWeight: '700' }}>{m.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
       {SOUNDS.map((s) => (
-        <SoundRow key={s.key} sound={s} />
+        <SoundRow key={s.key} sound={s} mode={mode} />
       ))}
     </Screen>
   );
 }
 
-function SoundRow({ sound }: { sound: Sound }) {
+function SoundRow({ sound, mode }: { sound: Sound; mode: Mode }) {
   const theme = useTheme();
-  const player = useAudioPlayer(sound.source);
+  const player = useAudioPlayer(sound.sources.off);
   const status = useAudioPlayerStatus(player);
   const [volIdx, setVolIdx] = useState(1);
-
   const playing = status.playing;
+
+  // When 8D mode changes, swap to the moving (or normal) version and keep playing.
+  useEffect(
+    () =>
+      onModeChange((m) => {
+        const wasPlaying = player.playing;
+        player.replace(sound.sources[m]);
+        player.loop = true;
+        player.volume = VOLUMES[volIdx];
+        if (wasPlaying) player.play();
+      }),
+    [player, sound, volIdx],
+  );
+
   const toggle = () => {
     if (playing) return player.pause();
     // expo-audio players are meant to be configured by assigning properties.
@@ -98,4 +172,6 @@ const styles = StyleSheet.create({
   volRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   volLabel: { fontSize: 13, marginRight: Spacing.two, alignSelf: 'center' },
   volDot: { width: 28, borderRadius: 6 },
+  segment: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4 },
+  segBtn: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
 });
