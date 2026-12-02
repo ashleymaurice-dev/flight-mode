@@ -22,6 +22,11 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="hand.tap" md="touch_app" />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="create">
+        <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="paintbrush" md="brush" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="cards">
         <NativeTabs.Trigger.Label>Explain</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="text.bubble" md="chat" />

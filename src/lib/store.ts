@@ -48,3 +48,16 @@ export function getCustomCards(): string[] {
 export function saveCustomCards(cards: string[]) {
   Storage.setItemSync(CARDS_KEY, JSON.stringify(cards));
 }
+
+const DUMP_KEY = 'brainDump.v1';
+
+export type DumpItem = { id: string; text: string; at: number };
+
+export function getDump(): DumpItem[] {
+  const raw = Storage.getItemSync(DUMP_KEY);
+  return raw ? (JSON.parse(raw) as DumpItem[]) : [];
+}
+
+export function saveDump(items: DumpItem[]) {
+  Storage.setItemSync(DUMP_KEY, JSON.stringify(items));
+}
